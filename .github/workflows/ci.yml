@@ -9,8 +9,6 @@ permissions:
 
 jobs:
   build:
-    permissions:
-      contents: write
     strategy:
       matrix:
         node: ['22', '24']
