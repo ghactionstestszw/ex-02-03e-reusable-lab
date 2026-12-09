@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ input.node-version }}
+          node-version: ${{ inputs.node-version }}
 
       - name: Check the secret arrived
         env:
