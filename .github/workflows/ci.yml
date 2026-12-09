@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        node: ['22', '24']
+    uses: ./.github/workflows/build.yml
+    with:
+      node-version: ${{ matrix.node }}
+    secrets:
+      DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+
+  report:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the output of the reusable workflow
+        env:
+          RUNTIME: ${{ needs.build.outputs.node-runtime }}
+        run: |
+          if [ -z "$RUNTIME" ]; then
+            echo "::error::No output received from the reusable workflow"
+            exit 1
+          fi
+          echo "Built with Node.js $RUNTIME"

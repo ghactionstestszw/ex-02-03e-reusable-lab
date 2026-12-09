@@ -1,0 +1,50 @@
+name: Reusable build
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to build with
+        required: true
+        type: string
+    secrets:
+      DEMO_TOKEN:
+        required: true
+    outputs:
+      node-runtime:
+        description: Exact Node.js version reported by the runner
+        value: ${{ jobs.build.outputs.node-runtime }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      node-runtime: ${{ steps.info.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Check the secret arrived
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          if [ -z "$DEMO_TOKEN" ]; then
+            echo "::error::DEMO_TOKEN was not passed to the reusable workflow"
+            exit 1
+          fi
+          echo "DEMO_TOKEN length: ${#DEMO_TOKEN}"
+
+      - name: Collect info
+        id: info
+        env:
+          CALLER_REPO: ${{ github.repository }}
+          CALLER_WORKFLOW: ${{ github.workflow }}
+        run: |
+          echo "runtime=$(node --version)" >> "$GITHUB_OUTPUT"
+          echo "github.repository = $CALLER_REPO"
+          echo "github.workflow   = $CALLER_WORKFLOW"
