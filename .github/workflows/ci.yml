@@ -13,8 +13,8 @@ jobs:
       matrix:
         node: ['22', '24']
     uses: ./.github/workflows/build.yml
-    # with:
-      # node-version: ${{ matrix.node }}
+    with:
+      node-version: ${{ matrix.node }}
     secrets:
       DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
 
